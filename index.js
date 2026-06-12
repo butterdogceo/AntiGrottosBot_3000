@@ -109,6 +109,11 @@ client.on('messageCreate', async (message) => {
     return;
   }
   
+  // Handle DMs separately
+  if (message.channel.type === 'DM') {
+    handleDM(message);
+    return;
+  }
 
   // Check if the message is in the specified channel
   if (message.channel.id !== banChannelId) {
@@ -119,7 +124,7 @@ client.on('messageCreate', async (message) => {
     // Ban the user who sent the message
     message.guild.members.ban(message.author.id, {
       reason: 'Posting in the ban channel',
-      deleteMessageDays: 7 * 24 * 60 * 60, // Delete previous messages from the user in the last 7 days
+      deleteMessageSeconds: 7 * 24 * 60 * 60, // Delete previous messages from the user in the last 7 days
     }).then(() => {
       console.log(`Banned user ${message.author.tag} for posting in the ban channel.`);
       sendLog(`Banned user ${message.author.tag} for posting in the ban channel.`);
