@@ -104,17 +104,17 @@ client.on('messageCreate', async (message) => {
   // Ignore messages from bots
   if (message.author.bot) return;
 
-  // Ignore administrators and moderators
-  if (message.member.permissions.has('Administrator') || message.member.permissions.has('ManageMessages')) {
-    return;
-  }
-  
   // Handle DMs separately
   if (message.channel.type === 'DM') {
     handleDM(message);
     return;
   }
 
+  // Ignore administrators and moderators
+  if (message.member.permissions.has('Administrator') || message.member.permissions.has('ManageMessages')) {
+    return;
+  }
+  
   // Check if the message is in the specified channel
   if (message.channel.id !== banChannelId) {
     return;
