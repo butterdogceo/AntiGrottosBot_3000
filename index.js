@@ -3,9 +3,10 @@
  * This helps catch spam bots that send messages in every channel.
  */
 
-require('dotenv').config();
+import 'dotenv/config';
+import { Client, GatewayIntentBits, Partials, ChannelType } from 'discord.js';
+import { Bot as AppleiDotBot } from "./models/apple-idot.js";
 
-const { Client, GatewayIntentBits, Partials, ChannelType } = require('discord.js');
 const client = new Client({ 
   intents: [
     GatewayIntentBits.GuildMessages,
@@ -82,7 +83,9 @@ const dmResponses = [
   'https://tenor.com/view/blud-bill-collector-shlawg-meme-don-pollo-gif-12556236227381293344',
   'https://cdn.discordapp.com/attachments/1229654103987327006/1386960417972027462/togif.gif',
   'https://tenor.com/view/batman-fake-false-fact-checked-fact-gif-3692826964065029091'
-]
+];
+
+const dogAiBot = new AppleiDotBot();
 
 function sendLog(message) {
   const logChannel = client.channels.cache.get(logChannelId);
@@ -98,7 +101,10 @@ function sendLog(message) {
  * @returns {Promise<void>} 
  */
 async function handleDM(message) {
-  await message.author.send(dmResponses[Math.floor(Math.random() * dmResponses.length)]);
+  const aiOrPresetResponse = Math.random() < 0.5;
+  await message.channel.send(
+    aiOrPresetResponse ? dogAiBot.respond(message.content) : dmResponses[Math.floor(Math.random() * dmResponses.length)]
+  );
 }
 
 client.on('ready', () => {
