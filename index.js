@@ -5,13 +5,17 @@
 
 require('dotenv').config();
 
-const { Client, GatewayIntentBits } = require('discord.js');
-const client = new Client({ intents: [
-  GatewayIntentBits.GuildMessages,
-  GatewayIntentBits.MessageContent,
-  GatewayIntentBits.GuildMembers,
-  GatewayIntentBits.Guilds
-] });
+const { Client, GatewayIntentBits, Partials } = require('discord.js');
+const client = new Client({ 
+  intents: [
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.GuildMembers,
+    GatewayIntentBits.Guilds
+  ],
+  partials: [
+    Partials.Channel
+  ]
+});
 
 const banChannelId = process.env.AUTOBAN_CHANNEL_ID; // Channel to monitor
 const logChannelId = process.env.LOG_CHANNEL_ID; // Channel to log bans
