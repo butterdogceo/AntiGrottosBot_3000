@@ -6,7 +6,13 @@
 require('dotenv').config();
 
 const discord = require('discord.js');
-const client = new discord.Client();
+const client = new discord.Client({
+  intents: [
+    discord.Intents.FLAGS.GUILDS,
+    discord.Intents.FLAGS.GUILD_MESSAGES,
+    discord.Intents.FLAGS.GUILD_MEMBERS,
+  ],
+});
 
 const banChannelId = process.env.AUTOBAN_CHANNEL_ID; // Channel to monitor
 const logChannelId = process.env.LOG_CHANNEL_ID; // Channel to log bans
@@ -56,4 +62,7 @@ client.on('messageCreate', async (message) => {
 });
 
 // Log in to Discord with your bot token
-client.login(process.env.DISCORD_BOT_TOKEN);
+client.login(process.env.DISCORD_BOT_TOKEN).catch((error) => {
+  console.error('Failed to log in:', error);
+  process.exit(1);
+});
