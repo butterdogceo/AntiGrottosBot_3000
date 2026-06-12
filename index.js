@@ -5,12 +5,13 @@
 
 require('dotenv').config();
 
-const { Client, GatewayIntentBits, Partials } = require('discord.js');
+const { Client, GatewayIntentBits, Partials, ChannelType } = require('discord.js');
 const client = new Client({ 
   intents: [
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.GuildMembers,
-    GatewayIntentBits.Guilds
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.DirectMessages
   ],
   partials: [
     Partials.Channel
@@ -92,8 +93,12 @@ function sendLog(message) {
   }
 }
 
-function handleDM(message) {
-  message.author.send(dmResponses[Math.floor(Math.random() * dmResponses.length)]);
+/**
+ * @param {import('discord.js').Message} message 
+ * @returns {Promise<void>} 
+ */
+async function handleDM(message) {
+  await message.author.send(dmResponses[Math.floor(Math.random() * dmResponses.length)]);
 }
 
 client.on('ready', () => {
@@ -105,8 +110,10 @@ client.on('messageCreate', async (message) => {
   if (message.author.bot) return;
 
   // Handle DMs separately
-  if (message.channel.type === 'DM') {
-    handleDM(message);
+  if (message.channel.type === ChannelType.DM) {
+    await handleDM(message).catch((error) => {
+      console.error(`Failed to send DM response to ${message.author.tag}:`, error);
+    });
     return;
   }
 
