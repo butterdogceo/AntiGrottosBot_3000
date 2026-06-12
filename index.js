@@ -105,7 +105,7 @@ client.on('messageCreate', async (message) => {
   if (message.author.bot) return;
 
   // Ignore administrators and moderators
-  if (message.member.permissions.has('ADMINISTRATOR') || message.member.permissions.has('MANAGE_MESSAGES')) {
+  if (message.member.permissions.has('Administrator') || message.member.permissions.has('ManageMessages')) {
     return;
   }
   
