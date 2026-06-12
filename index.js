@@ -6,6 +6,7 @@
 import 'dotenv/config';
 import { Client, GatewayIntentBits, Partials, ChannelType } from 'discord.js';
 import { Bot as AppleiDotBot } from "./models/apple-idot.js";
+import gifResponses from './data/responses.js';
 
 const client = new Client({ 
   intents: [
@@ -82,7 +83,8 @@ const dmResponses = [
   'https://cdn.discordapp.com/attachments/1332680648397164544/1487116306670157886/6np8d1q.gif',
   'https://tenor.com/view/blud-bill-collector-shlawg-meme-don-pollo-gif-12556236227381293344',
   'https://cdn.discordapp.com/attachments/1229654103987327006/1386960417972027462/togif.gif',
-  'https://tenor.com/view/batman-fake-false-fact-checked-fact-gif-3692826964065029091'
+  'https://tenor.com/view/batman-fake-false-fact-checked-fact-gif-3692826964065029091',
+  ...gifResponses
 ];
 
 const dogAiBot = new AppleiDotBot();
