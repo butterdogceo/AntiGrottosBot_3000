@@ -10,6 +10,7 @@ import { ChannelType, Client, Events, GatewayIntentBits, MessageFlags, Partials,
 import { Bot as AppleiDotBot } from "./models/apple-idot.js";
 import botResponses from './data/responses.js';
 import { Config } from './config.js';
+import { checkImageAttachment } from './checker.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -30,6 +31,7 @@ const client = new Client({
 const config = new Config('./config.json');
 const token = process.env.DISCORD_BOT_TOKEN; // Bot token
 const dogAiBot = new AppleiDotBot();
+const timeoutDuration = 10 * 60 * 1000;
 
 const commandMap = new Map();
 const commands = [];
@@ -95,49 +97,70 @@ client.on(Events.MessageCreate, async (message) => {
     return;
   }
 
-  // Ignore those with Administrator or ManageMessages permissions
-  if (message.member.permissions.has(PermissionFlagsBits.Administrator) || message.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
-    return;
-  }
-
   const guildConfig = config.getGuildConfig(message.guild.id);
-  
-  // Check if the ban channel is enabled
-  if (!guildConfig.banChannelEnabled) {
+
+  // Ignore those with Administrator or ManageMessages permissions if enabled in the config
+  if (guildConfig.ignoreAdmins !== false
+    && (message.member.permissions.has(PermissionFlagsBits.Administrator) || message.member.permissions.has(PermissionFlagsBits.ManageMessages))
+  ) {
     return;
   }
 
-  const banChannelId = guildConfig.banChannelId;
   const logChannelId = guildConfig.logChannelId;
-  
-  // Check if the message is in the specified channel
-  if (message.channel.id !== banChannelId) {
-    return;
-  }
+  if (guildConfig.banChannelEnabled && message.channel.id === guildConfig.banChannelId) {
+    // Ban channel handling
+    const banChannelId = guildConfig.banChannelId;
+    
+    // Check if the message is in the specified channel
+    if (message.channel.id !== banChannelId) {
+      return;
+    }
 
-  try {
-    // Ban the user who sent the message
-    const author = message.author;
-    await message.guild.members.ban(author.id, {
-      reason: 'Posting in the ban channel',
-      deleteMessageSeconds: 7 * 24 * 60 * 60, // Delete previous messages from the user in the last 7 days
-    });
+    const author = logMessage.author;
+    try {
+      // Ban the user who sent the message
+      await logMessage.guild.members.ban(author.id, {
+        reason: 'Posting in the ban channel',
+        deleteMessageSeconds: 7 * 24 * 60 * 60, // Delete previous messages from the user in the last 7 days
+      });
 
-    const message = `Banned user ${author.tag} for posting in the ban channel.`;
-    console.log(message);
-    sendLog(message, logChannelId);
-  } catch (error) {
-    const message = `Failed to ban user ${author.tag}: ${error.message}`;
-    console.error(message);
-    sendLog(message, logChannelId);
+      const logMessage = `Banned user ${author.tag} for posting in the ban channel.`;
+      console.log(logMessage);
+      sendLog(logMessage, logChannelId);
+    } catch (error) {
+      const logMessage = `Failed to ban user ${author.tag}: ${error.message}`;
+      console.error(logMessage);
+      sendLog(logMessage, logChannelId);
+    }
+  } else if (guildConfig.imageCheckerEnabled && message.attachments.size > 0) {
+    // Image checker handling
+    try {
+      const isSpam = await checkImageAttachment(message);
+      if (isSpam) {
+        // Timeout the user for posting a spam image
+        await message.member.timeout(timeoutDuration, 'Posting spam image');
+
+        // Delete the message containing the spam image
+        await message.delete();
+
+        // Log the action
+        const logMessage = `Timed out user ${message.author.tag} for posting a spam image.`;
+        console.log(logMessage);
+        sendLog(logMessage, logChannelId);
+      }
+    } catch (error) {
+      const message = `Failed to check image attachment from user ${message.author.tag}: ${error.message}`;
+      console.error(message);
+      sendLog(message, logChannelId);
+    }
   }
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
-  if (!interaction.isCommand()) return;
+  if (!interaction.isChatInputCommand()) return;
 
   // Ensure user has permission to execute the command
-  if (!interaction.member.permissions.has(PermissionFlagsBits.Administrator) || !interaction.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
+  if (!(interaction.member.permissions.has(PermissionFlagsBits.Administrator) || interaction.member.permissions.has(PermissionFlagsBits.ManageMessages))) {
     await interaction.reply({ content: 'You do not have permission to execute this command.', flags: [MessageFlags.Ephemeral] });
     return;
   }
