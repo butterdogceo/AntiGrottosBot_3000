@@ -6,7 +6,7 @@
  */
 
 import 'dotenv/config';
-import { ChannelType, Client, GatewayIntentBits, MessageFlags, Partials, PermissionFlagsBits, REST, Routes } from 'discord.js';
+import { ChannelType, Client, Events, GatewayIntentBits, MessageFlags, Partials, PermissionFlagsBits, REST, Routes } from 'discord.js';
 import { Bot as AppleiDotBot } from "./models/apple-idot.js";
 import botResponses from './data/responses.js';
 import { Config } from './config.js';
@@ -81,7 +81,7 @@ function registerCommands() {
  * Event Listeners
  */
 
-client.on('messageCreate', async (message) => {
+client.on(Events.MessageCreate, async (message) => {
   // Ignore messages from bots
   if (message.author.bot) return;
 
@@ -131,7 +131,7 @@ client.on('messageCreate', async (message) => {
   }
 });
 
-client.on('interactionCreate', async (interaction) => {
+client.on(Events.InteractionCreate, async (interaction) => {
   if (!interaction.isCommand()) return;
   
   const command = commandMap.get(interaction.commandName);
@@ -151,7 +151,7 @@ client.on('interactionCreate', async (interaction) => {
 /**
  * Initialization
  */
-client.on('ready', () => {
+client.on(Events.ClientReady, () => {
   console.log(`I ARE READY. LOGGED IN AS ${client.user.tag}`);
 
   (async () => {
