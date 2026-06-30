@@ -104,7 +104,6 @@ async function compareImages(sourceA, sourceB, opts = {}) {
   // If createDiffImage is true, we won't rely on the return value of looksSame, but instead a difference to total pixel check
   if (opts.createDiffImage) {
     const ratio = result.differentPixels / result.totalPixels; // Calculate the ratio of different pixels to total pixels
-    console.log(`Image comparison ratio: ${ratio} (tolerance: ${RATIO_TOLERANCE / 100})`);
     return {
       equal: ratio <= RATIO_TOLERANCE / 100,
       differentPixels: result.differentPixels,

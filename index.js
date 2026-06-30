@@ -104,14 +104,11 @@ client.on(Events.MessageCreate, async (message) => {
   if (guildConfig.ignoreAdmins !== false
     && (message.member.permissions.has(PermissionFlagsBits.Administrator) || message.member.permissions.has(PermissionFlagsBits.ManageMessages))
   ) {
-    console.log(`Ignoring message from ${message.author.tag} due to admin permissions.`);
     return;
   }
 
   const logChannelId = guildConfig.logChannelId;
   if (guildConfig.banChannelEnabled && message.channel.id === guildConfig.banChannelId) {
-    console.log(`User ${message.author.tag} posted in the ban channel ${message.channel.name} (${message.channel.id}) in guild ${message.guild.name} (${message.guild.id})`);
-
     // Ban channel handling
     const banChannelId = guildConfig.banChannelId;
     
@@ -120,10 +117,10 @@ client.on(Events.MessageCreate, async (message) => {
       return;
     }
 
-    const author = logMessage.author;
+    const author = message.author;
     try {
       // Ban the user who sent the message
-      await logMessage.guild.members.ban(author.id, {
+      await message.guild.members.ban(author.id, {
         reason: 'Posting in the ban channel',
         deleteMessageSeconds: 7 * 24 * 60 * 60, // Delete previous messages from the user in the last 7 days
       });
@@ -149,10 +146,6 @@ client.on(Events.MessageCreate, async (message) => {
 
         // Log the action
         const logMessage = `Timed out user ${message.author.tag} and deleted their message for posting a spam image.`;
-        console.log(logMessage);
-        sendLog(logMessage, logChannelId);
-      } else {
-        const logMessage = `User ${message.author.tag} posted an image that is not considered spam.`;
         console.log(logMessage);
         sendLog(logMessage, logChannelId);
       }
@@ -210,7 +203,6 @@ client.on(Events.ClientReady, () => {
           Routes.applicationGuildCommands(client.user.id, guildId),
           { body: commands },
         );
-        console.log(`Successfully registered application commands for guild ${guildId}.`);
       } catch (error) {
         console.error(`Failed to register application commands for guild ${guildId}:`, error);
       }
