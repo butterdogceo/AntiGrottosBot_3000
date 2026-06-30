@@ -2,7 +2,7 @@
   "name": "antigrottosbot_3000",
   "version": "1.1.0",
   "description": "",
-  "license": "ISC",
+  "license": "Apache-2.0",
   "author": "butterdogco",
   "type": "module",
   "main": "index.js",
