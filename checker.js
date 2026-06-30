@@ -15,7 +15,8 @@ const __dirname = import.meta.dirname;
 const REFERENCE_IMAGE_PATH = path.join(__dirname, 'references', 'mrbeast_scam_profile.jpg');
 const FETCH_TIMEOUT_MS = 8000;
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024; // 15 MB
-const TOLERANCE = 60; // 40% tolerance for image comparison
+const RATIO_TOLERANCE = 30; // 30% difference tolerance for looks-same
+const LOOKS_SAME_TOLERANCE = 4; // Tolerance for looks-same library, expressed as a number (0-255). A lower value means stricter comparison.
 
 function isImageContentType(contentType) {
   if (!contentType) {
@@ -96,7 +97,22 @@ async function compareImages(sourceA, sourceB, opts = {}) {
     normalizeImageToPngBuffer(sourceB)
   ]);
 
-  return looksSame(firstPng, secondPng, opts);
+  opts.tolerance = opts.tolerance ?? LOOKS_SAME_TOLERANCE;
+
+  const result = await looksSame(firstPng, secondPng, opts);
+
+  // If createDiffImage is true, we won't rely on the return value of looksSame, but instead a difference to total pixel check
+  if (opts.createDiffImage) {
+    const ratio = result.differentPixels / result.totalPixels; // Calculate the ratio of different pixels to total pixels
+    console.log(`Image comparison ratio: ${ratio} (tolerance: ${RATIO_TOLERANCE / 100})`);
+    return {
+      equal: ratio <= RATIO_TOLERANCE / 100,
+      differentPixels: result.differentPixels,
+      totalPixels: result.totalPixels
+    };
+  }
+
+  return result;
 }
 
 /**
@@ -110,15 +126,15 @@ export async function checkImageAttachment(message) {
 
   const attachment = message.attachments.first();
 
-  // Check if the attachment is an image
-  if (!attachment.contentType || !attachment.contentType.startsWith('image/')) {
+  // If Discord already identified this as a non-image, skip it.
+  // Otherwise, let the fetch + decode pipeline validate the actual response content-type.
+  if (attachment.contentType && !attachment.contentType.startsWith('image/')) {
     return false; // Not an image attachment
   }
 
   try {
     const result = await compareImages(attachment.url, REFERENCE_IMAGE_PATH, { createDiffImage: true });
-    const ratio = result.differentPixels / result.totalPixels;
-    return ratio <= TOLERANCE / 100; // Return true if the images are similar enough to be considered the same
+    return result.equal; // Return true if the images are similar enough to be considered the same
   } catch (error) {
     console.error(`Error comparing images: ${error.message}`);
     return false; // In case of error, treat as not the same
@@ -129,8 +145,7 @@ export async function localTest(filePath) {
   try {
     const result = await compareImages(filePath, REFERENCE_IMAGE_PATH, { createDiffImage: true });
     console.log('Local test result for', filePath, result);
-    const ratio = result.differentPixels / result.totalPixels;
-    return ratio <= TOLERANCE / 100; // Return true if the images are similar enough to be considered the same
+    return result.equal; // Return true if the images are similar enough to be considered the same
   } catch (error) {
     console.error(`Error comparing local images: ${error.message}`);
     return false; // In case of error, treat as not the same

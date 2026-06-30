@@ -21,7 +21,8 @@ const client = new Client({
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.GuildMembers,
     GatewayIntentBits.Guilds,
-    GatewayIntentBits.DirectMessages
+    GatewayIntentBits.DirectMessages,
+    GatewayIntentBits.MessageContent
   ],
   partials: [
     Partials.Channel
@@ -103,11 +104,14 @@ client.on(Events.MessageCreate, async (message) => {
   if (guildConfig.ignoreAdmins !== false
     && (message.member.permissions.has(PermissionFlagsBits.Administrator) || message.member.permissions.has(PermissionFlagsBits.ManageMessages))
   ) {
+    console.log(`Ignoring message from ${message.author.tag} due to admin permissions.`);
     return;
   }
 
   const logChannelId = guildConfig.logChannelId;
   if (guildConfig.banChannelEnabled && message.channel.id === guildConfig.banChannelId) {
+    console.log(`User ${message.author.tag} posted in the ban channel ${message.channel.name} (${message.channel.id}) in guild ${message.guild.name} (${message.guild.id})`);
+
     // Ban channel handling
     const banChannelId = guildConfig.banChannelId;
     
@@ -144,14 +148,18 @@ client.on(Events.MessageCreate, async (message) => {
         await message.delete();
 
         // Log the action
-        const logMessage = `Timed out user ${message.author.tag} for posting a spam image.`;
+        const logMessage = `Timed out user ${message.author.tag} and deleted their message for posting a spam image.`;
+        console.log(logMessage);
+        sendLog(logMessage, logChannelId);
+      } else {
+        const logMessage = `User ${message.author.tag} posted an image that is not considered spam.`;
         console.log(logMessage);
         sendLog(logMessage, logChannelId);
       }
     } catch (error) {
-      const message = `Failed to check image attachment from user ${message.author.tag}: ${error.message}`;
-      console.error(message);
-      sendLog(message, logChannelId);
+      const logMessage = `Failed to check image attachment from user ${message.author.tag}: ${error.message}`;
+      console.error(logMessage);
+      sendLog(logMessage, logChannelId);
     }
   }
 });
@@ -180,9 +188,14 @@ client.on(Events.InteractionCreate, async (interaction) => {
   }
 });
 
+client.on(Events.Error, (error) => {
+  console.error('Encountered an error:', error);
+});
+
 /**
  * Initialization
  */
+
 client.on(Events.ClientReady, () => {
   console.log(`I ARE READY. LOGGED IN AS ${client.user.tag}`);
 
