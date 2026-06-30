@@ -1,12 +1,17 @@
 /**
- * This Discord bot listens for messages in a specific channel, and bans users who post messages.
- * This helps catch spam bots that send messages in every channel.
+ * Anti-spam Discord bot.
+ * - Automatically bans users who post in a specific channel.
+ * - Responds to DMs with either AI-generated responses or preset responses.
+ * - Logs ban actions to a specified log channel.
  */
 
 import 'dotenv/config';
-import { Client, GatewayIntentBits, Partials, ChannelType } from 'discord.js';
+import { ChannelType, Client, GatewayIntentBits, MessageFlags, Partials, PermissionFlagsBits, REST, Routes } from 'discord.js';
 import { Bot as AppleiDotBot } from "./models/apple-idot.js";
-import gifResponses from './data/responses.js';
+import botResponses from './data/responses.js';
+import { Config } from './config.js';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const client = new Client({ 
   intents: [
@@ -20,76 +25,21 @@ const client = new Client({
   ]
 });
 
-const banChannelId = process.env.AUTOBAN_CHANNEL_ID; // Channel to monitor
-const logChannelId = process.env.LOG_CHANNEL_ID; // Channel to log bans
+const config = new Config('./config.json');
 const token = process.env.DISCORD_BOT_TOKEN; // Bot token
-const dmResponses = [
-  'sybau',
-  'Sotp',
-  'NO',
-  'I Disagree',
-  'I Do Not Consent',
-  'I Do Not Consent To This',
-  'I Do Not Consent To This Action',
-  'I Do Not Consent To This Action Being Taken Against Me',
-  'I Do Not Consent To This Action Being Taken Against Me By This Bot',
-  'I Do Not Consent To This Action Being Taken Against Me By This Bot Or Any Other Bot',
-  'I Do Not Consent To This Action Being Taken Against Me By This Bot Or Any Other Bot Or Any Human',
-  'I Do Not Consent To This Action Being Taken Against Me By This Bot Or Any Other Bot Or Any Human Or Any Entity',
-  'I Do Not Consent To This Action Being Taken Against Me By This Bot Or Any Other Bot Or Any Human Or Any Entity Or Any Force',
-  'I Do Not Consent To This Action Being Taken Against Me By This Bot Or Any Other Bot Or Any Human Or Any Entity Or Any Force Or Any Power',
-  'Racism',
-  'Sexism',
-  'Homophobia',
-  'Transphobia',
-  'Ableism',
-  'Bigotry',
-  'Hate Speech',
-  'Discrimination',
-  'I Do Not Consent To This Action Being Taken Against Me By This Bot Or Any Other Bot Or Any Human Or Any Entity Or Any Force Or Any Power Or Any Form Of Oppression',
-  'Apple iPhone',
-  'Android',
-  'Windows',
-  'Linux',
-  'MacOS',
-  'I Do Not Consent To This Action Being Taken Against Me By This Bot Or Any Other Bot Or Any Human Or Any Entity Or Any Force Or Any Power Or Any Form Of Oppression Or Any Form Of Discrimination',
-  'Facebook',
-  'Twitter',
-  'Instagram',
-  'TikTok',
-  'Snapchat',
-  'Reddit',
-  'Discord',
-  'I Do Not Consent To This Action Being Taken Against Me By This Bot Or Any Other Bot Or Any Human Or Any Entity Or Any Force Or Any Power Or Any Form Of Oppression Or Any Form Of Discrimination Or Any Form Of Censorship',
-  'Greeb Greeb',
-  'Blorp Blorp',
-  'Flibber Flabber',
-  'Zorp Zorp',
-  'Wibble Wobble',
-  'Doodle Daddle',
-  'Snorf Snarf',
-  'Bibble Babble',
-  'Gobbledygook',
-  'Mumbo Jumbo',
-  'Eliminate',
-  'Obliterate',
-  'Annihilate',
-  'Exterminate',
-  'Eradicate',
-  'Decimate',
-  'Vaporize',
-  'https://cdn.discordapp.com/attachments/1312993706701492256/1386913185172291666/da6de031-6b13-47e3-b051-ae01b5ad21dc.webp',
-  'https://cdn.discordapp.com/attachments/1305421741400526899/1383903911198589118/attachment-5.gif',
-  'https://cdn.discordapp.com/attachments/1332680648397164544/1487116306670157886/6np8d1q.gif',
-  'https://tenor.com/view/blud-bill-collector-shlawg-meme-don-pollo-gif-12556236227381293344',
-  'https://cdn.discordapp.com/attachments/1229654103987327006/1386960417972027462/togif.gif',
-  'https://tenor.com/view/batman-fake-false-fact-checked-fact-gif-3692826964065029091',
-  ...gifResponses
-];
-
 const dogAiBot = new AppleiDotBot();
 
-function sendLog(message) {
+const commandMap = new Map();
+const commands = [];
+const foldersPath = path.join(__dirname, 'commands');
+const commandFolders = fs.readdirSync(foldersPath);
+const rest = new REST({ version: '10' }).setToken(token);
+
+function sendLog(message, logChannelId) {
+  if (!logChannelId) {
+    return;
+  }
+
   const logChannel = client.channels.cache.get(logChannelId);
   if (logChannel) {
     logChannel.send(message);
@@ -105,13 +55,31 @@ function sendLog(message) {
 async function handleDM(message) {
   const aiOrPresetResponse = Math.random() < 0.5;
   await message.channel.send(
-    aiOrPresetResponse ? dogAiBot.respond(message.content) : dmResponses[Math.floor(Math.random() * dmResponses.length)]
+    aiOrPresetResponse ? dogAiBot.respond(message.content) : botResponses[Math.floor(Math.random() * botResponses.length)]
   );
 }
 
-client.on('ready', () => {
-  console.log(`I ARE READY. LOGGED IN AS ${client.user.tag}`);
-});
+function registerCommands() {
+  for (const folder of commandFolders) {
+    const commandsPath = path.join(foldersPath, folder);
+    const commandFiles = fs.readdirSync(commandsPath).filter(file => file.endsWith('.js'));
+
+    for (const file of commandFiles) {
+      const filePath = path.join(commandsPath, file);
+      const command = require(filePath);
+      if ('data' in command && 'execute' in command) {
+        commands.push(command.data.toJSON());
+        commandMap.set(command.data.name, command);
+      } else {
+        console.warn(`[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`);
+      }
+    }
+  }
+}
+
+/**
+ * Event Listeners
+ */
 
 client.on('messageCreate', async (message) => {
   // Ignore messages from bots
@@ -125,10 +93,20 @@ client.on('messageCreate', async (message) => {
     return;
   }
 
-  // Ignore administrators and moderators
-  if (message.member.permissions.has('Administrator') || message.member.permissions.has('ManageMessages')) {
+  // Ignore those with Administrator or ManageMessages permissions
+  if (message.member.permissions.has(PermissionFlagsBits.Administrator) || message.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
     return;
   }
+
+  const guildConfig = config.getGuildConfig(message.guild.id);
+  
+  // Check if the ban channel is enabled
+  if (!guildConfig.banChannelEnabled) {
+    return;
+  }
+
+  const banChannelId = guildConfig.banChannelId;
+  const logChannelId = guildConfig.logChannelId;
   
   // Check if the message is in the specified channel
   if (message.channel.id !== banChannelId) {
@@ -137,19 +115,58 @@ client.on('messageCreate', async (message) => {
 
   try {
     // Ban the user who sent the message
-    message.guild.members.ban(message.author.id, {
+    const author = message.author;
+    await message.guild.members.ban(author.id, {
       reason: 'Posting in the ban channel',
       deleteMessageSeconds: 7 * 24 * 60 * 60, // Delete previous messages from the user in the last 7 days
-    }).then(() => {
-      console.log(`Banned user ${message.author.tag} for posting in the ban channel.`);
-      sendLog(`Banned user ${message.author.tag} for posting in the ban channel.`);
-    }).catch((error) => {
-      console.error(`Failed to ban user ${message.author.tag}:`, error);
-      sendLog(`Failed to ban user ${message.author.tag}: ${error.message}`);
     });
+
+    const message = `Banned user ${author.tag} for posting in the ban channel.`;
+    console.log(message);
+    sendLog(message, logChannelId);
   } catch (error) {
-    console.error(`Failed to ban user ${message.author.tag}:`, error);
+    const message = `Failed to ban user ${author.tag}: ${error.message}`;
+    console.error(message);
+    sendLog(message, logChannelId);
   }
+});
+
+client.on('interactionCreate', async (interaction) => {
+  if (!interaction.isCommand()) return;
+  
+  const command = commandMap.get(interaction.commandName);
+  if (!command) {
+    console.error(`No command matching ${interaction.commandName} was found.`);
+    return;
+  }
+  
+  try {
+    await command.execute(interaction, config);
+  } catch (error) {
+    console.error(`Error executing ${interaction.commandName}:`, error);
+    await interaction.reply({ content: 'There was an error while executing this command!', flags: [MessageFlags.Ephemeral] });
+  }
+});
+
+/**
+ * Initialization
+ */
+client.on('ready', () => {
+  console.log(`I ARE READY. LOGGED IN AS ${client.user.tag}`);
+
+  (async () => {
+    registerCommands();
+    try {
+      console.log('Started refreshing application (/) commands.');
+      await rest.put(
+        Routes.applicationCommands(client.user.id),
+        { body: commands }
+      );
+      console.log('Successfully reloaded application (/) commands.');
+    } catch (error) {
+      console.error('Failed to register commands:', error);
+    }
+  })();
 });
 
 // Log in to Discord with your bot token

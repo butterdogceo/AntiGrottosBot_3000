@@ -1,0 +1,29 @@
+/**
+ * setBanChannelEnabled command handler for AntiGrottosBot_3000
+ * - Lets administrators set whether the ban channel is enabled for their guild.
+ */
+
+import { MessageFlags, SlashCommandBuilder } from 'discord.js';
+
+export const data = new SlashCommandBuilder()
+  .setName('setbanchannelenabled')
+  .setDescription('Enables or disables the ban channel for the guild.')
+  .addBooleanOption(option =>
+    option.setName('enabled')
+      .setDescription('Whether to enable or disable the ban channel.')
+      .setRequired(true)
+  );
+
+/**
+ * @param {import('discord.js').CommandInteraction} interaction
+ * @param {import('../../config.js').Config} config
+ * @returns {Promise<void>}
+ */
+export async function execute(interaction, config) {
+  const enabled = interaction.options.getBoolean('enabled');
+  const guildConfig = config.getGuildConfig(interaction.guild.id);
+  guildConfig.banChannelEnabled = enabled;
+  config.saveConfig();
+
+  await interaction.reply({ content: `Ban channel has been ${enabled ? 'enabled' : 'disabled'}.`, flags: [MessageFlags.Ephemeral] });
+}
