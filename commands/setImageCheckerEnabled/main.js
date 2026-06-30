@@ -7,7 +7,7 @@ import { MessageFlags, SlashCommandBuilder } from 'discord.js';
 
 export const data = new SlashCommandBuilder()
   .setName('setimagecheckerenabled')
-  .setDescription('Enables or disables the image checker for the guild. This will allow the bot to check for spam images, timeout users, and delete messages if enabled.')
+  .setDescription('Enables or disables the image checker for the guild.')
   .addBooleanOption(option =>
     option.setName('enabled')
       .setDescription('Whether to enable or disable the image checker.')
