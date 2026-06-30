@@ -13,6 +13,8 @@ import { Config } from './config.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
+const __dirname = import.meta.dirname;
+
 const client = new Client({ 
   intents: [
     GatewayIntentBits.GuildMessages,
@@ -59,14 +61,14 @@ async function handleDM(message) {
   );
 }
 
-function registerCommands() {
+async function registerCommands() {
   for (const folder of commandFolders) {
     const commandsPath = path.join(foldersPath, folder);
     const commandFiles = fs.readdirSync(commandsPath).filter(file => file.endsWith('.js'));
 
     for (const file of commandFiles) {
       const filePath = path.join(commandsPath, file);
-      const command = require(filePath);
+      const command = await import(`file://${filePath}`);
       if ('data' in command && 'execute' in command) {
         commands.push(command.data.toJSON());
         commandMap.set(command.data.name, command);
@@ -133,7 +135,14 @@ client.on(Events.MessageCreate, async (message) => {
 
 client.on(Events.InteractionCreate, async (interaction) => {
   if (!interaction.isCommand()) return;
+
+  // Ensure user has permission to execute the command
+  if (!interaction.member.permissions.has(PermissionFlagsBits.Administrator) || !interaction.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
+    await interaction.reply({ content: 'You do not have permission to execute this command.', flags: [MessageFlags.Ephemeral] });
+    return;
+  }
   
+  // Find command in the command map
   const command = commandMap.get(interaction.commandName);
   if (!command) {
     console.error(`No command matching ${interaction.commandName} was found.`);
@@ -155,16 +164,20 @@ client.on(Events.ClientReady, () => {
   console.log(`I ARE READY. LOGGED IN AS ${client.user.tag}`);
 
   (async () => {
-    registerCommands();
-    try {
-      console.log('Started refreshing application (/) commands.');
-      await rest.put(
-        Routes.applicationCommands(client.user.id),
-        { body: commands }
-      );
-      console.log('Successfully reloaded application (/) commands.');
-    } catch (error) {
-      console.error('Failed to register commands:', error);
+    await registerCommands();
+    
+    // Add application commands for each guild the bot is in
+    const guilds = client.guilds.cache.map(guild => guild.id);
+    for (const guildId of guilds) {
+      try {
+        await rest.put(
+          Routes.applicationGuildCommands(client.user.id, guildId),
+          { body: commands },
+        );
+        console.log(`Successfully registered application commands for guild ${guildId}.`);
+      } catch (error) {
+        console.error(`Failed to register application commands for guild ${guildId}:`, error);
+      }
     }
   })();
 });
