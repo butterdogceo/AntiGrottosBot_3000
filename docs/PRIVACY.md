@@ -32,3 +32,5 @@ You have the right to access, correct, or delete your personal information. If y
 ## Changes to This Privacy Policy
 
 We may update this Privacy Policy from time to time. Any changes will be posted on this page, and the date of the latest revision will be indicated at the top of the policy. We encourage you to review this policy periodically to stay informed about how we are protecting your information.
+
+This Privacy Policy is effective as of the date indicated at the top of this page. By continuing to use our services after any changes to this policy, you agree to the updated terms.

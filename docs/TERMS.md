@@ -23,3 +23,5 @@ To the fullest extent permitted by applicable law, ButterDogCo shall not be liab
 ## Changes to Terms
 
 We reserve the right to modify or replace these Terms at any time. If a revision is material, we will provide at least 30 days' notice prior to any new terms taking effect. What constitutes a material change will be determined at our sole discretion. By continuing to access or use our services after those revisions become effective, you agree to be bound by the revised terms. If you do not agree to the new terms, please stop using our services.
+
+This Terms of Service is effective as of the date indicated at the top of this page. By continuing to use our services after any changes to these Terms, you agree to the updated terms.
