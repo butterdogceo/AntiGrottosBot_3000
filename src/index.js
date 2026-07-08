@@ -137,20 +137,20 @@ client.on(Events.MessageCreate, async (message) => {
     // Image checker handling
     try {
       const isSpam = await checkImageAttachment(message);
-      if (isSpam) {
-        // Timeout the user for posting a spam image
-        await message.member.timeout(timeoutDuration, 'Posting spam image');
+      if (!isSpam) return;
 
-        // Delete the message containing the spam image
-        await message.delete();
+      // Timeout the user for posting a spam image
+      await message.member.timeout(timeoutDuration, 'Posting spam image');
 
-        // Log the action
-        const logMessage = `Timed out user ${message.author.tag} and deleted their message for posting a spam image.`;
-        console.log(logMessage);
-        sendLog(logMessage, logChannelId);
-      }
+      // Delete the message containing the spam image
+      await message.delete();
+
+      // Log the action
+      const logMessage = `Timed out user ${message.author.tag} and deleted their message for posting a spam image.`;
+      console.log(logMessage);
+      sendLog(logMessage, logChannelId);
     } catch (error) {
-      const logMessage = `Failed to check image attachment from user ${message.author.tag}: ${error.message}`;
+      const logMessage = `Failed to check image attachment from user ${message.author.tag} in message ${message.url} : ${error.message}`;
       console.error(logMessage);
       sendLog(logMessage, logChannelId);
     }

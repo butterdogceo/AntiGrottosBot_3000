@@ -97,6 +97,16 @@ async function compareImages(sourceA, sourceB, opts = {}) {
     normalizeImageToPngBuffer(sourceB)
   ]);
 
+  // First check if the images are exactly the same (byte-for-byte). If they are, we can skip the more expensive looks-same comparison.
+  // Plus, looks-same has a bug where it can return false positives for images that are byte-for-byte identical.
+  if (firstPng.equals(secondPng)) {
+    return {
+      equal: true,
+      differentPixels: 0,
+      totalPixels: firstPng.length // This is not the actual pixel count, but it's a placeholder since we know they are identical
+    };
+  }
+
   opts.tolerance = opts.tolerance ?? LOOKS_SAME_TOLERANCE;
 
   const result = await looksSame(firstPng, secondPng, opts);
