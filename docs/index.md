@@ -1,5 +1,7 @@
 # Anti Grotto's Bot 3000
 
+*Documentation last updated: July 12th, 2026.*
+
 Welcome to Anti Grotto's Bot 3000! This bot is designed to help you manage and prevent spam in your Discord server. Below you'll find information on how to use the bot, its features, and links to our Terms of Service and Privacy Policy.
 
 ## Features
@@ -13,7 +15,7 @@ Channel that automatically bans users who post a message.
 
 ### Image Checker
 
-Checks all messages for images that have a 60% match to a reference image of the common MrBeast gambling scam.
+Checks all messages for images that have at least a 60% match to any reference images of the common MrBeast gambling scam.
 
 - Can be enabled or disabled with the `/setImageCheckerEnabled` command.
 

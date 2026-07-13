@@ -1,7 +1,7 @@
 {
   "name": "antigrottosbot_3000",
-  "version": "1.1.0",
-  "description": "",
+  "version": "1.2.0",
+  "description": "An anti-spam bot for Discord that detects and removes Mr Beast gambling scam messages.",
   "license": "Apache-2.0",
   "author": "butterdogco",
   "type": "module",
