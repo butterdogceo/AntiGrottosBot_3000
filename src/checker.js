@@ -13,10 +13,15 @@ import sharp from 'sharp';
 
 const __dirname = import.meta.dirname;
 const REFERENCE_IMAGE_PATH = path.join(__dirname, 'references', 'mrbeast_scam_profile.jpg');
+const REFERENCE_IMAGES_DIR = path.join(__dirname, 'references');
 const FETCH_TIMEOUT_MS = 8000;
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024; // 15 MB
 const RATIO_TOLERANCE = 30; // 30% difference tolerance for looks-same
 const LOOKS_SAME_TOLERANCE = 4; // Tolerance for looks-same library, expressed as a number (0-255). A lower value means stricter comparison.
+
+const referenceImages = await fs.readdir(REFERENCE_IMAGES_DIR)
+  .then(files => files.filter(file => /\.(jpe?g|png|gif)$/i.test(file)))
+  .then(files => files.map(file => path.join(REFERENCE_IMAGES_DIR, file)));
 
 function isImageContentType(contentType) {
   if (!contentType) {
@@ -77,6 +82,8 @@ async function readImageSource(source) {
     }
 
     return readResponseBodyWithCap(response, MAX_IMAGE_BYTES);
+  } else if (source instanceof Buffer) {
+    return source;
   }
 
   return fs.readFile(source);
@@ -125,6 +132,30 @@ async function compareImages(sourceA, sourceB, opts = {}) {
 }
 
 /**
+ * Compares an image attachment from a Discord message to all reference images to determine if it's a spam image.
+ * @param {string} attachmentUrl 
+ * @returns {Promise<boolean>} - Returns true if the attachment is a spam image, false otherwise
+ */
+export async function checkAttachmentAgainstReferences(attachmentUrl) {
+  const imageBuffer = await normalizeImageToPngBuffer(attachmentUrl); // Normalize the attachment to PNG buffer
+
+  for (const referenceImage of referenceImages) {
+    try {
+      const referenceBuffer = await normalizeImageToPngBuffer(referenceImage); // Normalize the reference image to PNG buffer
+      const result = await compareImages(imageBuffer, referenceBuffer, { createDiffImage: true });
+      
+      if (result.equal) {
+        return true; // Attachment matches a reference image, indicating spam
+      }
+    } catch (error) {
+      console.error(`Error comparing attachment to reference image ${referenceImage}: ${error.message}`);
+    }
+  }
+
+  return false; // No matches found with any reference images
+}
+
+/**
  * @param {import('discord.js').Message} message
  * @returns {Promise<boolean>} - Returns true if the message contains a spam image, false otherwise
  */
@@ -142,8 +173,9 @@ export async function checkImageAttachment(message) {
   }
 
   try {
-    const result = await compareImages(attachment.url, REFERENCE_IMAGE_PATH, { createDiffImage: true });
-    return result.equal; // Return true if the images are similar enough to be considered the same
+    // const result = await compareImages(attachment.url, REFERENCE_IMAGE_PATH, { createDiffImage: true });
+    // return result.equal; // Return true if the images are similar enough to be considered the same
+    return await checkAttachmentAgainstReferences(attachment.url);;
   } catch (error) {
     console.error(`Error comparing images: ${error.message}`);
     return false; // In case of error, treat as not the same
@@ -152,9 +184,12 @@ export async function checkImageAttachment(message) {
 
 export async function localTest(filePath) {
   try {
-    const result = await compareImages(filePath, REFERENCE_IMAGE_PATH, { createDiffImage: true });
-    console.log('Local test result for', filePath, result);
-    return result.equal; // Return true if the images are similar enough to be considered the same
+    // const result = await compareImages(filePath, REFERENCE_IMAGE_PATH, { createDiffImage: true });
+    // console.log('Local test result for', filePath, result);
+    // return result.equal; // Return true if the images are similar enough to be considered the same
+    const results = await Promise.all(referenceImages.map(refImage => compareImages(filePath, refImage, { createDiffImage: true })));
+    console.log('Local test result for', filePath, results);
+    return results.some(result => result.equal); // Return true if any reference image is similar enough to be considered the same
   } catch (error) {
     console.error(`Error comparing local images: ${error.message}`);
     return false; // In case of error, treat as not the same
