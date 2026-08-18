@@ -210,6 +210,32 @@ client.on(Events.ClientReady, () => {
   })();
 });
 
+/**
+ * Basic console commands
+ */
+
+process.stdin.on('data', (data) => {
+  const input = data.toString().trim();
+  switch (input) {
+    case 'exit':
+      console.log('Exiting...');
+      process.exit(0);
+      break;
+    case 'help':
+      console.log('Available commands:');
+      console.log('\texit - Exit the bot');
+      console.log('\thelp - Show this help message');
+      console.log('\tstatus - Show bot status');
+      break;
+    case 'status':
+      console.log(`Bot is logged in as ${client.user.tag}`);
+      break;
+    default:
+      console.log(`Unknown command: ${input}. Type 'help' for a list of available commands.`);
+      break;
+  }
+});
+
 // Log in to Discord with your bot token
 client.login(process.env.DISCORD_BOT_TOKEN).catch((error) => {
   console.error('Failed to log in:', error);
