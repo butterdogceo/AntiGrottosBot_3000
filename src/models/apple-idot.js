@@ -1,5 +1,30 @@
 import DATA from "../data/basic.js";
 
+function addFeature(text) {
+  const chance = Math.random();
+  if (chance > 0.2) return text; // Skip
+
+  // Random word
+  const word = text.split(/\s+/).filter(Boolean)[Math.floor(Math.random() * text.split(/\s+/).length)];
+  if (!word) {
+    console.warn("addFeature: no word found in text:", text);
+    return text;
+  }
+
+  if (chance < 0.1) {
+    // 10% for random caps lock
+    return word.toUpperCase();
+  } else if (chance < 0.2) {
+    // 10% for random typo (swap two adjacent letters)
+    if (word.length > 1) {
+      const i = Math.floor(Math.random() * (word.length - 1));
+      return word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2);
+    } else {
+      return word.toUpperCase(); // Fallback to caps lock if single letter
+    }
+  }
+}
+
 // const THRESHOLD = 0.5;
 const MAX_TOKENS = 50;
 
@@ -47,7 +72,16 @@ function buildBigramModel(dataset) {
     map.set(key, (map.get(key) || 0) + by);
   }
 
+  if (!Array.isArray(dataset)) {
+    throw new Error("Dataset must be an array of conversations.");
+  }
+
   for (const convo of dataset) {
+    if (!Array.isArray(convo) || convo.length <= 1) {
+      console.warn("Skipping invalid conversation:", convo);
+      continue;
+    }
+
     // We only train on bot responses (items after index 0).
     const responses = convo.slice(1);
 
@@ -109,7 +143,7 @@ function isGibberish(text) {
   // If it's extremely short, allow simple replies like "ok", "yes"
   if (words.length === 1) {
     const w = words[0].toLowerCase();
-    if (["ok", "okay", "yes", "no", "hi", "hey"].includes(w)) return false;
+    if (["ok", "okay", "yes", "no", "hi", "hey", "yeah", "yup", "mhm", "nah"].includes(w)) return false;
   }
 
   const normWords = words.map(w => w.toLowerCase().replace(/[^a-z']/g, "")).filter(Boolean);
@@ -132,11 +166,11 @@ function isGibberish(text) {
       run = 1;
     }
   }
-  if (maxRun >= 4) return true;
+  if (maxRun >= 8) return true;
 
   // Unusually long "words" (often keyboard smash)
-  const longWords = normWords.filter(w => w.length >= 18).length;
-  if (longWords > 0) return true;
+  // const longWords = normWords.filter(w => w.length >= 18).length;
+  // if (longWords > 0) return true;
 
   return false;
 }
@@ -164,7 +198,7 @@ export function determineResponse(previousMessage, model) {
     // Pick a random prompt and one of its responses as a fallback.
     const fallback = DATA[Math.floor(Math.random() * DATA.length)];
     const response = fallback[Math.floor(Math.random() * (fallback.length - 1)) + 1];
-    return response || "I'm not sure how to respond to that yet.";
+    return response || "yea got no clue what you're saying";
   }
 
   const responses = best.convo.slice(1);
@@ -197,6 +231,9 @@ export function determineResponse(previousMessage, model) {
   let result = out.join(" ").trim();
   if (result.length) result = result[0].toUpperCase() + result.slice(1);
   if (result.length && !/[.!?]$/.test(result)) result += ".";
+
+  // Add a random feature (typo, caps lock) to make it more "human-like"
+  result = addFeature(result);
 
   // If the generated output is junk, fall back to a real known response for that prompt.
   // if (isGibberish(result)) {

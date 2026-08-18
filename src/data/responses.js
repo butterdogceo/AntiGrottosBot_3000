@@ -619,8 +619,6 @@ export default [
   "https://giphy.com/gifs/lilmayo-beer-alien-hell-yea-PGVnzm8Ti86x8H5b3j",
   "https://tenor.com/view/cat-kitty-kitten-zoom-persuit-gif-17646381782073725526",
   "https://i.redd.it/hex1l8f6svzg1.gif",
-  "https://tenor.com/view/crab-ignored-reply-gif-4695207900848138601",
-  "https://tenor.com/view/mlp-rarity-gif-12959027",
   "https://cdn.discordapp.com/attachments/961457577126940732/1448695911902609429/speechmemified_Screenshot_2025-12-11_161953.gif",
   "https://media.discordapp.net/attachments/911708047716528140/1086875744405295145/togif.gif?=&width=505&height=671",
   "https://media.discordapp.net/attachments/1194117036096356382/1196601459589009538/image_2023-07-13_155304219.gif",
@@ -822,5 +820,10 @@ export default [
   "https://cdn.discordapp.com/attachments/1475940229436276786/1510454378987917332/watermark.gif",
   "https://tenor.com/view/roblox-meme-gif-19711001",
   "https://cdn.discordapp.com/attachments/950126915723862116/1347069486632538156/watermark.gif",
-  "https://cdn.discordapp.com/attachments/1464536198830751866/1474048491071471809/attachment-5.gif"
+  "https://cdn.discordapp.com/attachments/1464536198830751866/1474048491071471809/attachment-5.gif",
+  "https://klipy.com/gifs/hot-dog-slot-machine",
+  "https://cdn.discordapp.com/attachments/1360313172766232608/1527338814593437756/togif.gif",
+  "https://cdn.discordapp.com/attachments/1376055967493521529/1528293474900770826/togif.gif",
+  "https://cdn.discordapp.com/attachments/514658236599894048/1513258736179876010/fecequipo-ezgif.com-apng-to-gif-converter.gif",
+  "https://cdn.discordapp.com/attachments/777806362209157130/1536888355793670244/mistorbeast.gif"
 ];

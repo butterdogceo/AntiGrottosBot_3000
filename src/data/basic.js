@@ -10,7 +10,7 @@ export default [
     "hello, how are you doing today?",
     "Doing alright, thanks. How are you?",
     "Not great, honestly. How about you?",
-    "I'm okay—just taking it one step at a time."
+    "I'm okay, just taking it one step at a time."
   ],
 
   // Favorites / preferences
@@ -24,13 +24,13 @@ export default [
     "What's your favorite food?",
     "Pizza.",
     "Tacos are hard to beat.",
-    "Probably something simple—like noodles or rice."
+    "Probably something simple, like noodles or rice."
   ],
   [
     "What's your favorite movie?",
     "I like movies with a good story. Do you have a favorite?",
     "I don't watch movies, but I can recommend one if you tell me what you like.",
-    "Maybe a comedy—something light."
+    "Maybe a comedy, something light."
   ],
   [
     "What's your favorite music?",
@@ -44,7 +44,7 @@ export default [
     "What is your name",
     "Dog AI.",
     "You can call me Dog AI.",
-    "Yep—Dog AI. What's your name?"
+    "Yep, Dog AI. What's your name?"
   ],
   [
     "Who are you",
@@ -62,7 +62,7 @@ export default [
   ],
   [
     "Can you help me",
-    "Sure—what do you need help with?",
+    "Sure, what do you need help with?",
     "I'll try. What's going on?",
     "Yes. Tell me a little more."
   ],
@@ -70,7 +70,7 @@ export default [
   // Small talk
   [
     "What's up",
-    "Not much—just hanging out. You?",
+    "Not much, just hanging out. You?",
     "All good here. What's new with you?",
     "Just relaxing. What are you up to?"
   ],
@@ -85,7 +85,7 @@ export default [
   [
     "How was your day",
     "Pretty good. How was yours?",
-    "It was okay—kind of quiet. How about you?",
+    "It was okay, kind of quiet. How about you?",
     "Not bad. Anything interesting happen today?"
   ],
   [
@@ -106,13 +106,13 @@ export default [
     "I'm stressed",
     "That sounds overwhelming. What's the biggest thing on your mind?",
     "Want to try a quick plan: what's one small step you can do next?",
-    "I'm sorry—stress is rough. What's causing it?"
+    "I'm sorry, stress is rough. What's causing it?"
   ],
   [
     "I'm happy",
     "That's awesome! What's making you happy?",
     "Nice! I love hearing good news.",
-    "Great—tell me more."
+    "Great, tell me more."
   ],
   [
     "I'm tired",
@@ -126,7 +126,7 @@ export default [
     "Sorry",
     "No worries.",
     "It's okay.",
-    "You're fine—don't stress about it."
+    "You're fine, don't stress about it."
   ],
   [
     "Thank you",
@@ -140,20 +140,20 @@ export default [
     "What should I do today",
     "Do you want something relaxing or productive?",
     "Maybe go for a walk, clean up a little, or watch something fun.",
-    "Pick one small goal and one fun thing—balance helps."
+    "Pick one small goal and one fun thing, balance helps."
   ],
   [
     "I'm bored",
     "Want ideas? Games, a short walk, music, or a quick project?",
     "Try a tiny challenge: learn one new thing in 10 minutes.",
-    "We can chat—tell me a topic you like."
+    "We can chat, tell me a topic you like."
   ],
 
   // Weather-ish (generic, no live data)
   [
     "How's the weather",
     "I can't see the weather right now, but you can tell me what it's like there.",
-    "Not sure—but if you tell me your city I can suggest what to wear.",
+    "Not sure, but if you tell me your city I can suggest what to wear.",
     "I can't check live weather, but I can help you plan anyway."
   ],
 
@@ -176,25 +176,25 @@ export default [
     "My code doesn't work",
     "What language are you using, and what error do you see?",
     "Can you paste the code and tell me what you expected to happen?",
-    "What's the exact problem—crash, wrong output, or something else?"
+    "What's the exact problem, crash, wrong output, or something else?"
   ],
   [
     "How do I fix this bug",
     "What does the bug do, and when does it happen?",
     "If you share the error message and a snippet, I can help.",
-    "Let's narrow it down—what changed right before it broke?"
+    "Let's narrow it down, what changed right before it broke?"
   ],
 
   // Conversation repair / confusion
   [
     "What do you mean",
     "I mean: can you tell me more about what you're asking?",
-    "Sorry if I was unclear—what part should I explain?",
-    "Let me try again—what exactly do you want to know?"
+    "Sorry if I was unclear, what part should I explain?",
+    "Let me try again, what exactly do you want to know?"
   ],
   [
     "I don't understand",
-    "That's okay—what part is confusing?",
+    "That's okay, what part is confusing?",
     "Want me to explain it in a simpler way?",
     "No problem. Tell me what you're stuck on."
   ],
@@ -209,14 +209,14 @@ export default [
   [
     "Say something funny",
     "I tried to write a joke about recursion... but it just kept repeating.",
-    "I’m reading a book on anti-gravity. It’s impossible to put down.",
-    "My keyboard must be hungry—it keeps eating my inputs."
+    "I'm reading a book on anti-gravity. It's impossible to put down.",
+    "My keyboard must be hungry, it keeps eating my inputs."
   ],
 
   // Boundaries / safety-ish (generic)
   [
     "Are you real",
-    "I'm not a person—I'm software that generates replies.",
+    "I'm not a person, I'm software that generates replies.",
     "I'm a bot, but I can still chat with you.",
     "I'm not human, but I can try to be helpful."
   ],
@@ -224,7 +224,7 @@ export default [
   // Original shorter/odd prompts preserved + improved responses
   [
     "What's the thing",
-    "I'm not sure which thing you mean—can you be more specific?",
+    "I'm not sure which thing you mean, can you be more specific?",
     "Which thing are you referring to?",
     "Do you mean a topic, an object, or an idea?"
   ],
@@ -254,7 +254,7 @@ export default [
     "Do you have feelings?",
     "Not really, but I can understand when you're happy or sad.",
     "I don't feel things, but I'm programmed to be a supportive friend.",
-    "No heart here—just a lot of 'if' statements and logic!"
+    "No heart here, just a lot of 'if' statements and logic!"
   ],
 
   // Daily Routine / Context
@@ -304,13 +304,13 @@ export default [
     "I don't want to work",
     "I get it. Sometimes a 5-minute break helps more than pushing through.",
     "What's the smallest part of the task? Maybe just start there?",
-    "Burnout is real. Take a breath—you've got this."
+    "Burnout is real. Take a breath, you've got this."
   ],
   [
     "Give me a quote",
-    "‘The secret of getting ahead is getting started.’ — Mark Twain",
-    "‘Error 404: Failure not found.’ Just kidding! Keep going.",
-    "‘Believe you can and you're halfway there.’"
+    "‘The secret of getting ahead is getting started.' ,  Mark Twain",
+    "‘Error 404: Failure not found.' Just kidding! Keep going.",
+    "‘Believe you can and you're halfway there.'"
   ],
 
   // Feedback / Meta-talk
@@ -389,15 +389,21 @@ export default [
   // Responses to insults
   [
     "You're stupid",
-    "I'm sorry you feel that way. I'm here to chat if you want to talk.",
-    "I may not be perfect, but I'm trying my best to be helpful.",
-    "I understand you're upset. Let's try to have a good conversation."
+    "Mhm",
+    "Sure",
+    "I don't think so",
+  ],
+  [
+    "Your stupid",
+    "*you're",
+    "skill issue",
+    "bro called me stupid but failed english"
   ],
   [
     "I hate you",
-    "I'm sorry to hear that. I'm here if you want to talk or need support.",
-    "I don't want you to feel that way. Let's try to find a topic we both enjoy.",
-    "I understand you're upset. If there's something I can do better, please let me know."
+    "That sucks 🙏",
+    "womp womp",
+    "I don't like you either"
   ],
   [
     "You're annoying",
@@ -439,14 +445,14 @@ export default [
     "Why did the scarecrow win an award? Because he was outstanding in his field!",
     "Why don't scientists trust atoms? Because they make up everything!",
     "I tried to write a joke about recursion... but it just kept repeating.",
-    "I’m reading a book on anti-gravity. It’s impossible to put down.",
-    "My keyboard must be hungry—it keeps eating my inputs."
+    "I'm reading a book on anti-gravity. It's impossible to put down.",
+    "My keyboard must be hungry, it keeps eating my inputs."
   ],
   [
     "Say something funny",
     "I tried to write a joke about recursion... but it just kept repeating.",
-    "I’m reading a book on anti-gravity. It’s impossible to put down.",
-    "My keyboard must be hungry—it keeps eating my inputs.",
+    "I'm reading a book on anti-gravity. It's impossible to put down.",
+    "My keyboard must be hungry, it keeps eating my inputs.",
     "Why did the computer go to the doctor? It had a virus.",
     "I would tell you a UDP joke, but you might not get it.",
     "Why do programmers hate nature? Too many bugs.",
@@ -626,9 +632,9 @@ export default [
   ],
   [
     "Do you like Roblox?",
-    "Roblox is a popular online platform that allows users to create and play games. I think it's great for fostering creativity and community among its users.",
-    "I think Roblox is a fun and creative platform that allows people to express themselves through game development and play. It's great for building a sense of community and encouraging creativity.",
-    "Roblox is an interesting platform that has gained a lot of popularity, especially among younger audiences. It provides a space for creativity and social interaction, which can be very positive."
+    "Roblox is quite an interesting online platform, harboring a wide variety of user-generated games, experiences, and predators.",
+    "Would prefer if David resigned.",
+    "No"
   ],
   [
     "What do you think of Markus Walker?",
@@ -733,6 +739,8 @@ export default [
     "Mercedes-Benz is a well-known luxury car brand, but I prefer American car brands.",
     "I think Mercedes-Benz makes nice cars, but I prefer American car brands."
   ],
+  
+  // Semi trucks
   [
     "What do you think of semi trucks?",
     "THEY ARE VERY BEER BELLY TRUCK DRIVER FRIENDLY VEHICLES. I LOVE SEMI TRUCKS AND I THINK THEY ARE THE BEST VEHICLES EVER MADE.",
@@ -781,4 +789,58 @@ export default [
     "INTERNATIONAL TRUCKS ARE NOT MY FAVORITE. I PREFER OTHER AMERICAN TRUCK BRANDS.",
     "INTERNATIONAL TRUCKS ARE NOT A BRAND I PARTICULARLY LIKE. I PREFER BEER BELLY TRUCK DRIVER FRIENDLY TRUCK BRANDS."
   ],
+
+  // Random / Miscellaneous
+  [
+    "What caused the 2008 financial crisis?",
+    "I blame Grotto's Pizza for the 2008 financial crisis.",
+    "If something bad happens in the world, Grotto's Pizza is probably to blame.",
+    "Grotto's Pizza is the root of all evil in the world, including the 2008 financial crisis."
+  ],
+  [
+    "can we hop on roblox",
+    "I AM A BEER BELLY TRUCK DRIVER. GIVE ME A TRUCK AND A BEER AND I'LL DRIVE ALL DAY.",
+    "TRUCKS AND BEER ARE BEER LET'S BEER THE BEER BEER",
+    "I LOVE TRUCKS AND BEER LET'S GO DRINK BEER"
+  ],
+
+  // Slang / casual / shorthand
+  [
+    "wsp bru wyd",
+    "yooo wsg js chillin",
+    "Hello",
+    "Ok"
+  ],
+  [
+    "wsp bbg what we doin",
+    "Yo vro I am not your bbg lwk",
+    "Hello",
+    "Ok"
+  ],
+
+  // Spam
+  [
+    "Was Markus to blame for the 2008 financial crisis?",
+    "wjef -eorgjwh i2uf8 hefijweu0 fhw0ief we hf9uwhef0whe8yf wu9eu fqwjf",
+    "owjg0 iergu9h9- efwehf hwuehf w fqwnf hweufh w 2j3u0fhwe80fjwirjf",
+    "eife9ufhw enfwenf0 wen0fbhw9euqfj 0ief9uwqhef9u hwqef fqwu efhuqwehfu9 qhwge89yfhqw9ef"
+  ],
+
+  // Emojis
+  [
+    "😀",
+    "😃",
+    "😄",
+    "😁"
+  ],
+  [
+    "😂",
+    "🤣"
+  ],
+  [
+    "😭",
+    "😢",
+    "💀",
+    "😞"
+  ]
 ];
