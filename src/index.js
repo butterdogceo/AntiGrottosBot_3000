@@ -237,7 +237,7 @@ process.stdin.on('data', (data) => {
 });
 
 // Log in to Discord with your bot token
-client.login(process.env.DISCORD_BOT_TOKEN).catch((error) => {
+client.login(token).catch((error) => {
   console.error('Failed to log in:', error);
   process.exit(1);
 });
